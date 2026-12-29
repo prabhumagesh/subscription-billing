@@ -37,3 +37,8 @@ Plans are cached for 10 minutes and forgotten on model save or delete. Bulk quer
 
 ## Rate limit
 120 requests/minute per API key on POST /usage.
+
+## Dashboard calculations
+- Churn risk: usage this month to date is less than half of the same days last month.
+- Projected overage: the current plan's daily pace is extended to the end of the cycle, then billed.
+- Current limits: JSON only; allowance percentage, active plan and churn drop percentage are not returned.
