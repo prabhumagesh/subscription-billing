@@ -1,0 +1,21 @@
+// Add this import near the top of routes/api.php:
+use App\Services\MerchantDashboard;
+
+// Replace the existing GET merchants/{id}/dashboard route with this route.
+// Keep it INSIDE the existing Route::middleware(MerchantAuth::class)->group(...).
+Route::get('merchants/{id}/dashboard', function (
+    Request $request,
+    int $id,
+    MerchantDashboard $dashboard
+) {
+    abort_unless(
+        $id === (int) $request->attributes->get('merchant_id'),
+        403
+    );
+
+    return Cache::remember(
+        "dashboard:$id",
+        60,
+        fn () => $dashboard->getDashboard($id)
+    );
+});
