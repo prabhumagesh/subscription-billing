@@ -11,6 +11,11 @@ Built and tested on Laravel 13, PHP 8.3 (needs the sqlite3 extension).
     php artisan test
     php artisan serve          # also: php artisan queue:work, php artisan schedule:work
 
+## Register a merchant
+    curl -X POST localhost:8000/api/merchants -H 'Accept: application/json' -d name=TechMart
+
+Send the returned `api_key` as `X-Api-Key`. A new merchant has no plans or customers; the seeded `demo-key` does.
+
 ## Demo
     curl -H 'X-Api-Key: demo-key' localhost:8000/api/merchants/1/dashboard
     curl -X POST localhost:8000/api/usage -H 'X-Api-Key: demo-key' -H 'Accept: application/json' \

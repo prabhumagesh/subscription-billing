@@ -15,5 +15,5 @@ Artisan::command('billing:close {day?}', function () use ($dispatch) {
 });
 
 Schedule::command('usage:aggregate')->hourly();
-Schedule::call(fn () => $dispatch(today()->subDay()->toDateString(), false))->dailyAt('00:30');
+Schedule::call(fn () => $dispatch(today()->subDay()->toDateString(), false))->hourly();
 Schedule::command('billing:close')->monthlyOn(2, '02:00');

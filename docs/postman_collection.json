@@ -1,295 +1,380 @@
+
 {
- "info": {
-  "name": "Subscription Billing",
-  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
- },
- "variable": [
-  {
-   "key": "base_url",
-   "value": "http://127.0.0.1:8010/api"
+  "info": {
+    "name": "Subscription Billing - Complete Demo API Collection",
+    "description": "End-to-end API demo: merchant registration, authentication, usage recording, idempotency, validation, dashboard, plan change and error handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  {
-   "key": "api_key",
-   "value": "demo-key"
-  },
-  {
-   "key": "today",
-   "value": ""
-  },
-  {
-   "key": "idem",
-   "value": ""
-  }
- ],
- "item": [
-  {
-   "name": "No API key",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/merchants/1/dashboard"
-   },
-   "event": [
+  "variable": [
     {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 401', () => pm.response.to.have.status(401));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Dashboard",
-   "request": {
-    "method": "GET",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     }
-    ],
-    "url": "{{base_url}}/merchants/1/dashboard"
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 200', () => pm.response.to.have.status(200));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Record usage",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/usage",
-    "body": {
-     "mode": "raw",
-     "raw": "{\"customer_id\":1,\"units\":500,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
-    }
-   },
-   "event": [
-    {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 201', () => pm.response.to.have.status(201));"
-      ]
-     }
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
     },
     {
-     "listen": "prerequest",
-     "script": {
-      "exec": [
-       "pm.collectionVariables.set('today', new Date().toISOString().slice(0,10));",
-       "pm.collectionVariables.set('idem', 'pm-' + Date.now());"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Retry (duplicate)",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/usage",
-    "body": {
-     "mode": "raw",
-     "raw": "{\"customer_id\":1,\"units\":500,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
-    }
-   },
-   "event": [
+      "key": "api_key",
+      "value": "demo-key"
+    },
     {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 200', () => pm.response.to.have.status(200));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Same key, different units",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/usage",
-    "body": {
-     "mode": "raw",
-     "raw": "{\"customer_id\":1,\"units\":900,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
-    }
-   },
-   "event": [
+      "key": "registered_api_key",
+      "value": ""
+    },
     {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 409', () => pm.response.to.have.status(409));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Old date",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/usage",
-    "body": {
-     "mode": "raw",
-     "raw": "{\"customer_id\":1,\"units\":5,\"idempotency_key\":\"old-1\",\"usage_date\":\"2020-01-01\"}"
-    }
-   },
-   "event": [
+      "key": "merchant_id",
+      "value": "1"
+    },
     {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 422', () => pm.response.to.have.status(422));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Unknown customer",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/usage",
-    "body": {
-     "mode": "raw",
-     "raw": "{\"customer_id\":999,\"units\":5,\"idempotency_key\":\"x-1\",\"usage_date\":\"{{today}}\"}"
-    }
-   },
-   "event": [
+      "key": "customer_id",
+      "value": "1"
+    },
     {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 404', () => pm.response.to.have.status(404));"
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "Change plan",
-   "request": {
-    "method": "POST",
-    "header": [
-     {
-      "key": "Accept",
-      "value": "application/json"
-     },
-     {
-      "key": "X-Api-Key",
-      "value": "{{api_key}}"
-     },
-     {
-      "key": "Content-Type",
-      "value": "application/json"
-     }
-    ],
-    "url": "{{base_url}}/customers/1/plan",
-    "body": {
-     "mode": "raw",
-     "raw": "{\"plan_id\":2}"
-    }
-   },
-   "event": [
+      "key": "usage_units",
+      "value": "500"
+    },
     {
-     "listen": "test",
-     "script": {
-      "exec": [
-       "pm.test('status 200', () => pm.response.to.have.status(200));"
-      ]
-     }
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "idem",
+      "value": ""
     }
-   ]
-  }
- ]
+  ],
+  "item": [
+    {
+      "name": "01 - Register merchant (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/merchants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Demo Merchant\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Merchant registration returns 201', () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.data && data.data.api_key) {",
+              "  pm.collectionVariables.set('registered_api_key', data.data.api_key);",
+              "  pm.collectionVariables.set('registered_merchant_id', String(data.data.id));",
+              "}",
+              "pm.test('API key returned and saved', () => pm.expect(data.data.api_key).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Missing API key (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Accept", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/merchants/{{merchant_id}}/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Missing API key returns 401', () => pm.response.to.have.status(401));",
+              "pm.test('Error response contains message', () => pm.expect(pm.response.json()).to.have.property('message'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Invalid API key (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "invalid-demo-key"}
+        ],
+        "url": "{{base_url}}/merchants/{{merchant_id}}/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid API key returns 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Record usage (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/usage",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_id\":{{customer_id}},\"units\":{{usage_units}},\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const d = new Date();",
+              "const localDate = [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');",
+              "pm.collectionVariables.set('today', localDate);",
+              "pm.collectionVariables.set('idem', 'demo-' + Date.now() + '-' + Math.random().toString(36).slice(2,8));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Usage recorded successfully', () => pm.response.to.have.status(201));",
+              "pm.test('Response status is recorded', () => pm.expect(pm.response.json().status).to.eql('recorded'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Retry same usage (200 duplicate)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/usage",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_id\":{{customer_id}},\"units\":{{usage_units}},\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Duplicate retry returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response status is duplicate', () => pm.expect(pm.response.json().status).to.eql('duplicate'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Same key, different units (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/usage",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_id\":{{customer_id}},\"units\":900,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Idempotency key conflict returns 409', () => pm.response.to.have.status(409));",
+              "pm.test('Response status is key_conflict', () => pm.expect(pm.response.json().status).to.eql('key_conflict'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Invalid units (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/usage",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_id\":{{customer_id}},\"units\":0,\"idempotency_key\":\"invalid-units-001\",\"usage_date\":\"{{today}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid units return 422', () => pm.response.to.have.status(422));",
+              "pm.test('Validation errors are returned', () => pm.expect(pm.response.json()).to.have.property('errors'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Old usage date (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/usage",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_id\":{{customer_id}},\"units\":5,\"idempotency_key\":\"old-date-demo-001\",\"usage_date\":\"2020-01-01\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Old usage date returns 422', () => pm.response.to.have.status(422));",
+              "pm.test('Date validation error is returned', () => pm.expect(pm.response.json().errors).to.have.property('usage_date'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Unknown customer (404)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/usage",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_id\":999999,\"units\":5,\"idempotency_key\":\"unknown-customer-001\",\"usage_date\":\"{{today}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unknown customer returns 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Merchant dashboard (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"}
+        ],
+        "url": "{{base_url}}/merchants/{{merchant_id}}/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Dashboard returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('Dashboard response is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Cross-merchant dashboard access (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"}
+        ],
+        "url": "{{base_url}}/merchants/999/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Cross-merchant access returns 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Change customer plan (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "url": "{{base_url}}/customers/{{customer_id}}/plan",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"plan_id\":2}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Plan change returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('Plan change status is ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Unknown API endpoint (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {"key": "Accept", "value": "application/json"},
+          {"key": "X-Api-Key", "value": "{{api_key}}"}
+        ],
+        "url": "{{base_url}}/unknown-demo-endpoint"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unknown endpoint returns 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }
