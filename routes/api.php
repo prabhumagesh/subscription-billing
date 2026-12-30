@@ -41,8 +41,6 @@ Route::post('usage', function (Request $r) use ($own) {
     ];
 
     if (DB::table('usage_events')->insertOrIgnore($key + $d)) {
-        Cache::forget('dashboard:' . $r->attributes->get('merchant_id'));
-
         return response()->json([
             'status' => 'recorded'
         ], 201);
@@ -167,7 +165,7 @@ Route::middleware(MerchantAuth::class)->group(function () use ($own) {
                 60,
                 function () use ($id, $dashboard) {
 
-                    return $dashboard->getDashboard($id);
+                    return json_decode(json_encode($dashboard->getDashboard($id)), true);
 
                 }
             );

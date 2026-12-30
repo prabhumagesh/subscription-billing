@@ -21,9 +21,9 @@ class ProcessUsageChunk implements ShouldQueue
             Billing::aggregate($this->customerIds, $this->day, $this->day);
             return;
         }
+        // $day is the last day of the cycle being closed
+        Billing::aggregate($this->customerIds, $day->startOfYear()->toDateString(), $this->day);
         foreach ($this->customerIds as $id) {
-            // $day is the last day of the cycle being closed
-            Billing::aggregate([$id], $day->startOfYear()->toDateString(), $this->day);
             $bill = $billing->forCustomer($id, $day);
             if (! $bill || $bill['period_end'] !== $this->day) continue; // yearly, not due
             $bill['lines'] = json_encode($bill['lines']);

@@ -93,7 +93,12 @@ class MerchantDashboard
                 $join->on('u.customer_id', '=', 's.customer_id')
                     ->where('u.merchant_id', '=', $merchantId)
                     ->whereColumn('u.usage_date', '>=', 's.starts_on')
-                    ->where('u.usage_date', '<=', $todayString);
+                    ->where('u.usage_date', '<=', $todayString)
+                    // count only the current cycle, not everything since the plan started
+                    ->whereRaw("u.usage_date >= CASE WHEN s.cycle = 'yearly' THEN ? ELSE ? END", [
+                        Date::today()->startOfYear()->toDateString(),
+                        Date::today()->startOfMonth()->toDateString(),
+                    ]);
             })
             ->where('c.merchant_id', $merchantId)
             ->where('s.starts_on', '<=', $todayString)

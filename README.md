@@ -41,4 +41,5 @@ Plans are cached for 10 minutes and forgotten on model save or delete. Bulk quer
 ## Dashboard calculations
 - Churn risk: usage this month to date is less than half of the same days last month.
 - Projected overage: the current plan's daily pace is extended to the end of the cycle, then billed.
-- JSON only, no web page. Current usage is month to date, so allowance comparisons assume monthly plans.
+
+Dashboard page: `/merchant-dashboard`. See `docs/DASHBOARD_GUIDE.md` and `docs/postman_collection.json`.

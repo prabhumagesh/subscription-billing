@@ -1,0 +1,295 @@
+{
+ "info": {
+  "name": "Subscription Billing",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://127.0.0.1:8010/api"
+  },
+  {
+   "key": "api_key",
+   "value": "demo-key"
+  },
+  {
+   "key": "today",
+   "value": ""
+  },
+  {
+   "key": "idem",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "No API key",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/merchants/1/dashboard"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 401', () => pm.response.to.have.status(401));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Dashboard",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     }
+    ],
+    "url": "{{base_url}}/merchants/1/dashboard"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Record usage",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/usage",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"customer_id\":1,\"units\":500,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));"
+      ]
+     }
+    },
+    {
+     "listen": "prerequest",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('today', new Date().toISOString().slice(0,10));",
+       "pm.collectionVariables.set('idem', 'pm-' + Date.now());"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Retry (duplicate)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/usage",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"customer_id\":1,\"units\":500,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Same key, different units",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/usage",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"customer_id\":1,\"units\":900,\"idempotency_key\":\"{{idem}}\",\"usage_date\":\"{{today}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 409', () => pm.response.to.have.status(409));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Old date",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/usage",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"customer_id\":1,\"units\":5,\"idempotency_key\":\"old-1\",\"usage_date\":\"2020-01-01\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 422', () => pm.response.to.have.status(422));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unknown customer",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/usage",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"customer_id\":999,\"units\":5,\"idempotency_key\":\"x-1\",\"usage_date\":\"{{today}}\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 404', () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Change plan",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "X-Api-Key",
+      "value": "{{api_key}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/customers/1/plan",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"plan_id\":2}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
