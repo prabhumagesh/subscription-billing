@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,7 +44,7 @@
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 15px;
             margin-bottom: 25px;
         }
@@ -137,6 +136,16 @@
 
     <div class="cards">
         <div class="card">
+            <div class="card-label">Current Cycle Usage (current plans)</div>
+            <div class="card-value" id="cycleUsage">-</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Active Plan</div>
+            <div class="card-value" id="activePlans">-</div>
+        </div>
+
+        <div class="card">
             <div class="card-label">Total Customers</div>
             <div class="card-value" id="totalCustomers">-</div>
         </div>
@@ -163,7 +172,7 @@
             <div class="table-wrap">
                 <table>
                     <thead>
-                    <tr><th>Customer</th><th>Usage Units</th></tr>
+                    <tr><th>Customer</th><th>Usage Units</th><th>% of Allowance</th></tr>
                     </thead>
                     <tbody id="topCustomers"></tbody>
                 </table>
@@ -207,6 +216,18 @@
         </div>
     </div>
 
+    <div class="panel" style="margin-bottom:20px">
+        <h3>Daily Usage Trend (last 30 days)</h3>
+        <svg id="trendChart" viewBox="0 0 600 160" width="100%" role="img" aria-label="Daily usage line chart"></svg>
+    </div>
+
+    <div class="panel" style="margin-bottom:20px">
+        <h3>System Status (informational)</h3>
+        <p>Plan pricing cache: 10 minute TTL</p>
+        <p>Aggregation job: queued, hourly, 500 customers per chunk</p>
+        <p>Usage endpoint: 120 requests per minute per API key</p>
+    </div>
+
     <div class="panel">
         <h3>Daily Usage - Last 30 Days</h3>
         <div class="table-wrap">
@@ -230,6 +251,38 @@ function escapeHtml(value) {
         '"': '&quot;',
         "'": '&#039;'
     }[c]));
+}
+
+function allowancePercent(data, customer) {
+    const m = toArray(data.customer_metrics).find(x => x.customer_id == customer.id);
+    const included = m ? numberValue(m.included_units) : 0;
+    return included ? Math.round(numberValue(customer.units) / included * 100) + '%' : '-';
+}
+
+function renderExtras(data) {
+    const metrics = toArray(data.customer_metrics);
+    const total = key => metrics.reduce((sum, m) => sum + numberValue(m[key]), 0);
+    document.getElementById('cycleUsage').textContent =
+        total('used_units').toLocaleString() + ' / ' + total('included_units').toLocaleString() + ' units';
+
+    const plans = {};
+    metrics.forEach(m => {
+        const name = `${m.active_plan} (${m.billing_cycle})`;
+        plans[name] = (plans[name] || 0) + 1;
+    });
+    document.getElementById('activePlans').textContent =
+        Object.entries(plans).map(([name, count]) => `${name}: ${count}`).join(', ') || '-';
+
+    const days = toArray(data.daily_trend);
+    const max = Math.max(1, ...days.map(d => numberValue(d.units)));
+    const points = days.map((d, i) =>
+        `${10 + i * 580 / Math.max(1, days.length - 1)},${140 - numberValue(d.units) / max * 120}`);
+    document.getElementById('trendChart').innerHTML = days.length
+        ? `<polyline fill="none" stroke="#175cd3" stroke-width="2" points="${points.join(' ')}"/>
+           <text x="10" y="12" font-size="11">max ${max.toLocaleString()} units</text>
+           <text x="10" y="156" font-size="11">${escapeHtml(days[0].usage_date)}</text>
+           <text x="590" y="156" font-size="11" text-anchor="end">${escapeHtml(days[days.length - 1].usage_date)}</text>`
+        : '';
 }
 
 // Supports arrays, objects, null and undefined.
@@ -335,9 +388,10 @@ function renderDashboard(data) {
             <tr>
                 <td>${escapeHtml(customer.name)}</td>
                 <td>${numberValue(customer.units).toLocaleString()}</td>
+                <td>${allowancePercent(data, customer)}</td>
             </tr>
         `).join('') ||
-        '<tr><td colspan="2">No usage found</td></tr>';
+        '<tr><td colspan="3">No usage found</td></tr>';
 
     // Churn risk
     const churnCustomers = toArray(data.churn_risk);
@@ -393,6 +447,7 @@ function renderDashboard(data) {
         `).join('') ||
         '<tr><td colspan="2">No daily usage found</td></tr>';
 
+    renderExtras(data);
     console.log('Dashboard data loaded:', data);
 }
 
